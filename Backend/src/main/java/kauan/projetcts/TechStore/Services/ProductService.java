@@ -21,6 +21,8 @@ public class ProductService {
     UserRepository userRepository;
     @Autowired
     ReviewRepository reviewRepository;
+    @Autowired
+    private AuditService auditService;
 
     public List<Produto> listarProdutosDoCatalogo() {
         return produtoRepository.findAll();
@@ -28,17 +30,14 @@ public class ProductService {
 
     @Transactional
     public void adicionarReview(double novaNota, int id, User user) {
-        if (Double.isNaN(novaNota) || Double.isInfinite(novaNota)
-                || novaNota < 0 || novaNota > 5) {
+        if (Double.isNaN(novaNota) || Double.isInfinite(novaNota) || novaNota < 0 || novaNota > 5) {
             throw new IllegalArgumentException("Nota deve estar entre 0 e 5");
         }
 
         Optional<Produto> produtoBuscado = produtoRepository.findById(id);
 
         if (produtoBuscado.isEmpty()) {
-            throw  new ProductNotFoundException(
-                    "Produto não encontrado: " + id
-            );
+            throw new ProductNotFoundException("Produto não encontrado: " + id);
         }
 
         Produto produto = produtoBuscado.get();
@@ -65,12 +64,11 @@ public class ProductService {
     }
 
     @Transactional
-    public void removerProdutoDoCatalogo(int id) {
+    public AuditLog removerProdutoDoCatalogo(int id, String reason, User user) {
         Optional<Produto> produtoBuscado = produtoRepository.findById(id);
+
         if (produtoBuscado.isEmpty()) {
-            throw  new ProductNotFoundException(
-                    "Produto não encontrado: " + id
-            );
+            throw new ProductNotFoundException("Produto não encontrado: " + id);
         }
         var itens = carrinhoItemRepository.findByProduto_Id(id);
         for (CarrinhoItem item : itens) {
@@ -85,22 +83,23 @@ public class ProductService {
                 carrinhoItemRepository.delete(item);
             }
         }
-
+        Produto produto = produtoBuscado.get();
+        AuditLog log = auditService.createDeleteLog(produto, reason, user);
         reviewRepository.deleteByProdutoId(id);
         produtoRepository.deleteById(id);
+        return log;
     }
 
     public Produto buscarProdutoPorId(int id) {
         Optional<Produto> produtoBuscado = produtoRepository.findById(id);
         if (produtoBuscado.isEmpty()) {
-            throw  new ProductNotFoundException(
-                    "Produto não encontrado: " + id
-            );
+            throw new ProductNotFoundException("Produto não encontrado: " + id);
         }
         return produtoBuscado.get();
     }
 
-    public Produto adicionarProdutoAoCatalogo(NovoProdutoNoCatalogoDTO dto) {
+    @Transactional
+    public AuditLog adicionarProdutoAoCatalogo(NovoProdutoNoCatalogoDTO dto, String reason, User user) {
 
         Produto produtoNovo = new Produto();
 
@@ -110,8 +109,10 @@ public class ProductService {
         produtoNovo.setProdutoDescricao(dto.descricao());
         produtoNovo.setProdutoImage(dto.imagem());
         produtoNovo.setProdutoReview(dto.review());
+        Produto produtoSalvo = produtoRepository.save(produtoNovo);
+        AuditLog log = auditService.createNewProductLog(produtoNovo, reason, user);
 
-        return produtoRepository.save(produtoNovo);
+        return log;
     }
 
     public List<Produto> filtrarProdutosPorReviews() {
