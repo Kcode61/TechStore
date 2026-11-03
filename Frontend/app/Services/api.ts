@@ -2,6 +2,32 @@ import { Carrinho } from "../types/carrinho";
 import { CarrinhoItem } from "../types/carrinhoitem";
 import { ProdutoCategoria } from "../types/produto";
 import { User } from "../types/user";
+import type { AuditLog } from "../types/audit";
+
+export async function listarAuditoria(): Promise<AuditLog[]> {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("Usuário não autenticado");
+  }
+
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/admin/audit`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Erro ao buscar registros de auditoria");
+  }
+
+  return response.json();
+}
 
 export async function adicionarReview(
   produtoId: number,

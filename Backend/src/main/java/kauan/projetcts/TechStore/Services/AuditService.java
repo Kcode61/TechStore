@@ -42,7 +42,6 @@ public class AuditService {
     public List<AuditLog> listarRegistros() {
         return auditLogRepository.findAll();
     }
-
     public AuditLog buscarRegistroPorId(Long id) {
         Optional<AuditLog> RegistroBuscado = auditLogRepository.findById(id);
         if (RegistroBuscado.isEmpty()) {

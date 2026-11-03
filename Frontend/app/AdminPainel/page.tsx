@@ -6,6 +6,7 @@ import { buscarUsuarioLogado, listarCatalogo } from "../Services/api";
 import { Check, LucideShoppingBag, Plus, ShoppingCart } from "lucide-react";
 import { adicionarProduto as adicionarProdutoApi } from "../Services/api";
 import { ProductCard } from "@/components/ProductCard";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { User } from "../types/user";
@@ -110,6 +111,25 @@ export default function AdminPainel() {
             </span>
           </div>
         </div>
+
+        <nav
+          className="flex gap-6 border-b border-[#E5E7EB]"
+          aria-label="Seções administrativas"
+        >
+          <Link
+            href="/AdminPainel"
+            className="border-b-2 border-[#111426] px-1 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#111426]"
+            aria-current="page"
+          >
+            Produtos
+          </Link>
+          <Link
+            href="/AdminPainel/auditoria"
+            className="border-b-2 border-transparent px-1 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#73839A] transition-colors hover:border-[#73839A] hover:text-[#111426]"
+          >
+            Auditoria
+          </Link>
+        </nav>
 
         <div className="grid grid-cols-1 gap-6 py-8 md:grid-cols-3 md:py-10">
           <div className="rounded-2xl border border-[#E0E3E8] bg-white p-5 md:p-8">
